@@ -80,7 +80,13 @@ with info_col:
     st.subheader("📊 Live reservation dashboard")
     with SessionLocal() as db:
         all_equipment = db.query(Equipment).filter(Equipment.active.is_(True)).order_by(Equipment.name).all()
-        all_bookings = db.query(Booking).order_by(Booking.start_time.desc()).all()
+        all_bookings = (
+            db.query(Booking)
+            .join(Equipment, Booking.equipment_id == Equipment.id)
+            .filter(Equipment.active.is_(True))
+            .order_by(Booking.start_time.desc())
+            .all()
+        )
         active_bookings = [b for b in all_bookings if b.status == "confirmed" and b.end_time > datetime.utcnow()]
         c1, c2, c3 = st.columns(3)
         c1.metric("Studio resources", len(all_equipment))
@@ -91,15 +97,36 @@ with info_col:
             st.dataframe(pd.DataFrame([{"Resource": e.name, "Category": e.category, "Description": e.description or "—"} for e in all_equipment]), use_container_width=True, hide_index=True)
         else:
             st.caption("Add a studio resource from the sidebar.")
-        st.markdown("**Recent reservations**")
-        if all_bookings:
+        
+        st.markdown("**Current reservations**")
+
+        current_bookings = [
+            b for b in all_bookings
+            if b.status == "confirmed"
+        ]
+
+        if current_bookings:
             rows = []
-            for b in all_bookings[:20]:
+            for number, b in enumerate(current_bookings, start=1):
                 e = db.get(Equipment, b.equipment_id)
-                rows.append({"ID": b.id, "Resource": e.name if e else "(removed)", "Booked by": b.booked_by, "Start": b.start_time.strftime("%d %b %Y, %I:%M %p"), "End": b.end_time.strftime("%d %b %Y, %I:%M %p"), "Status": b.status})
-            st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+                rows.append({
+                    "No.": number,
+                    "Booking ID": b.id,
+                    "Resource": e.name if e else "(removed)",
+                    "Booked by": b.booked_by,
+                    "Start": b.start_time.strftime("%d %b %Y, %I:%M %p"),
+                    "End": b.end_time.strftime("%d %b %Y, %I:%M %p"),
+                    "Status": b.status
+                })
+
+            st.dataframe(
+                pd.DataFrame(rows),
+                use_container_width=True,
+                hide_index=True
+            )
         else:
-            st.caption("No reservations yet. Create one using the assistant.")
+            st.caption("No confirmed reservations yet.")
+
 
 st.divider()
 st.caption("CineBook stores reservations in the configured database. Availability checks and booking changes are validated by the booking system.")
