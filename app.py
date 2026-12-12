@@ -1,8 +1,20 @@
 import os
 from datetime import datetime
+
 import streamlit as st
 import pandas as pd
 from dotenv import load_dotenv
+
+load_dotenv()
+
+# Load Streamlit Cloud secrets before importing database modules
+try:
+    for key in ("GROQ_API_KEY", "GROQ_MODEL", "DATABASE_URL"):
+        if key in st.secrets:
+            os.environ[key] = str(st.secrets[key])
+except Exception:
+    pass
+
 from db import init_db, SessionLocal, Equipment, Booking
 from assistant import chat_with_tools
 
