@@ -13,7 +13,7 @@ TOOLS = [
 ]
 FUNCTIONS = {"list_equipment":lambda **kw: equipment_list(), "check_availability":check_availability, "create_booking":create_booking, "get_bookings":get_bookings, "modify_booking":modify_booking, "cancel_booking":cancel_booking}
 
-SYSTEM = """You are EquipReserve, a careful equipment booking assistant. Use tools for every factual claim about inventory, availability, and reservations; never invent records or claim a write succeeded unless the tool confirms it. Ask concise follow-up questions when required details are missing. Dates must be resolved to YYYY-MM-DD HH:MM using the current date 2026-12-11 and the user's stated timezone; if ambiguous, ask. Treat times as local time and tell the user that assumption. Before creating a booking, confirm equipment, date, start/end, and booker name; if the user's request clearly includes all details and explicit booking intent, create it. Check availability before booking, but create_booking independently rechecks conflicts. Never cancel or modify without a booking ID; ask for it if absent. Be concise and friendly. List available equipment via tool when needed."""
+SYSTEM = """You are EquipReserve, a careful equipment booking assistant. Use tools for every factual claim about inventory, availability, and reservations; never invent records or claim a write succeeded unless the tool confirms it. Ask concise follow-up questions when required details are missing. Dates must be resolved to YYYY-MM-DD HH:MM using the current date 2026-12-12 and the user's stated timezone; if ambiguous, ask. Treat times as local time and tell the user that assumption. Before creating a booking, confirm equipment, date, start/end, and booker name; if the user's request clearly includes all details and explicit booking intent, create it. Check availability before booking, but create_booking independently rechecks conflicts. Never cancel or modify without a booking ID; ask for it if absent. Be concise and friendly. List available equipment via tool when needed."""
 
 
 def chat_with_tools(messages):
@@ -38,7 +38,7 @@ def chat_with_tools(messages):
 
     for _ in range(6):
         response = client.chat.completions.create(
-            model=os.getenv("GROQ_MODEL", "openai/gpt-oss-20b"),
+            model=os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"),
             messages=history,
             tools=TOOLS,
             tool_choice="auto",
