@@ -20,6 +20,13 @@ from assistant import chat_with_tools
 
 load_dotenv()
 st.set_page_config(page_title="CineBook App", page_icon="🎬", layout="wide")
+st.markdown("""
+<style>
+div[data-testid="InputInstructions"] {
+    display: none;
+}
+</style>
+""", unsafe_allow_html=True)
 init_db()
 
 st.title("🎬 CineBook")
