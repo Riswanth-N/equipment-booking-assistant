@@ -98,7 +98,7 @@ with info_col:
         c1, c2, c3 = st.columns(3)
         c1.metric("Studio resources", len(all_equipment))
         c2.metric("Active bookings", len(active_bookings))
-        c3.metric("Total reservations", len(all_bookings))
+        c3.metric("All reservations (incl. cancelled)", len(all_bookings))
         st.markdown("**Studio resources**")
         if all_equipment:
             st.dataframe(pd.DataFrame([{"Resource": e.name, "Category": e.category, "Description": e.description or "—"} for e in all_equipment]), use_container_width=True, hide_index=True)
